@@ -11,8 +11,15 @@ import { initTables, solve } from './solver.mjs';
 
 const I = process.env.MAKEFUN_INPUT_DIR ?? '/input';
 const O = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-/** Search nodes per instance for the shortening pass, fixed so the run is deterministic. */
-const NODES = 60_000_000;
+/**
+ * Search nodes per instance for the shortening pass, fixed so the run is deterministic.
+ *
+ * Round 1 spent 60M nodes a cube and the grader's run timed out: 13 s on this machine is well over
+ * the 60 s wall in the competition's pinned image (1 CPU, 512 MB). The practice score plateaus at
+ * 667,400 from 8M nodes a cube upward and only reaches 687,565 at 52M, so 12M buys the plateau at a
+ * quarter of the work: about 4.5 s here, roughly 20 s in the grader.
+ */
+const NODES = 12_000_000;
 
 initTables();
 for (const id of readdirSync(I).sort()) {
