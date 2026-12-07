@@ -26,8 +26,11 @@ for (const id of readdirSync(I).sort()) {
   const cube = Cube.fromFacelets(readFileSync(join(I, id, 'cube.txt'), 'utf8').trim());
   if (cube === null) throw new Error(`${id}/cube.txt names no cube`);
 
-  const seed = solve(cube, { maxLength: 22, first: true });
-  const limit = (seed.moves?.length ?? 23) - 1;
+  let seed = solve(cube, { maxLength: 22, first: true });
+  // The final set is a fresh draw that can be harder: never leave a cube unanswered because the 22-move pass
+  // found nothing. The first solution is cheap, so this only costs anything on a cube the first pass missed.
+  if (seed.moves === null) seed = solve(cube, { maxLength: 26, first: true });
+  const limit = (seed.moves?.length ?? 27) - 1;
   let best = seed.moves;
   if (limit > 0) {
     const deeper = solve(cube, { maxLength: limit, nodes: NODES });
